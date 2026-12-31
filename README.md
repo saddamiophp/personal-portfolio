@@ -68,3 +68,41 @@ Security headers (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, `fram
 ## Domain teardown
 
 Before deleting the Vercel project, remove DNS records pointing at it (prevents subdomain takeover).
+
+## Design system (REQ-015)
+
+All tokens live in **one file: `app/theme.css`** (Tailwind v4 `@theme`). Hex colours are allowed only there; `pnpm check:colors` (run in CI) fails on hex literals in `app/`, `components/` and `lib/` (escape hatch: `// allow-hex` on the line, used only for `viewport.themeColor`).
+
+| Token (`--color-*`) | Value     | Use                                                        |
+| ------------------- | --------- | ---------------------------------------------------------- |
+| `base`              | `#07070b` | page background                                            |
+| `surface`           | `#0e0e15` | raised surface                                             |
+| `surface-2`         | `#15151f` | cards, tiles                                               |
+| `ink`               | `#ededf2` | body text                                                  |
+| `muted`             | `#9a9ab0` | secondary text                                             |
+| `violet`            | `#7c5cff` | accent gradient start (decorative / fills, not small text) |
+| `violet-text`       | `#a38fff` | AA-safe violet for text                                    |
+| `cyan`              | `#22d3ee` | accent gradient end, focus ring                            |
+| `warm`              | `#f5b14c` | highlight                                                  |
+
+Accent gradient: `--gradient-accent` (violet → cyan); `text-gradient` utility. Surfaces: `glass`, `noise`. Radius: `--radius-sm|md|lg|xl`. Spacing: `--spacing-section`, `--spacing-gutter`, `--container-page`. Fonts (self-hosted via `next/font`, variable, latin, `swap`): display Space Grotesk (`font-display`), text Inter (`font-sans`), mono JetBrains Mono (`font-mono`).
+
+### Contrast (WCAG AA, asserted in `tests/unit/design-tokens.test.ts`)
+
+| Foreground  | on base | on surface | on surface-2 |
+| ----------- | ------- | ---------- | ------------ |
+| ink         | 17.23   | 16.48      | 15.53        |
+| muted       | 7.30    | 6.98       | 6.58         |
+| violet-text | 7.59    | 7.25       | 6.84         |
+| cyan        | 11.13   | 10.64      | 10.03        |
+| warm        | 10.80   | 10.32      | 9.73         |
+
+`violet` (`#7c5cff`) is 4.63 / 4.42 / 4.17 on those surfaces, so it is used for fills and large decoration only; text uses `violet-text`. The primary button uses `base` text on the gradient (4.63 on violet, 11.13 on cyan).
+
+### Page shell and motion
+
+`/` is static and renders sections in order: Hero (`#top`, the only h1), About, Skills, Projects, Demo, Testimonials, Contact (`#about` … `#contact`), Footer. Each section has one h2 (`components/ui/section.tsx`). Primitives: `SectionHeading`, `BentoGrid`/`BentoTile`, `Button`/`ButtonLink`.
+
+Motion (`lib/motion`): GSAP is registered once via `registerGsap()`; `withMotion()` wraps `gsap.matchMedia` and only runs when `prefers-reduced-motion: no-preference`. Content is visible by default: only `html.js-motion` (added by `withMotion`) hides `[data-reveal]` elements for animation, so no-JS and reduced-motion users see everything. Hooks: `useReducedMotion`, `useIsFinePointer`. Motion (Framer) is configured with `MotionConfig reducedMotion="user"`. Focus styles: global `:focus-visible` ring.
+
+Icons: `public/monogram.svg` (source), `favicon.ico`, `apple-touch-icon.png`, `app/icon.svg`; regenerate with `node scripts/generate-icons.mjs`.

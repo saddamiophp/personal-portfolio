@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -29,6 +30,8 @@ jobs:
         run: pnpm lint
       - name: Format check
         run: pnpm format:check
+      - name: Hard-coded colour check (REQ-015)
+        run: pnpm check:colors
       - name: Typecheck
         run: pnpm typecheck
       - name: Content schema check
@@ -91,7 +94,7 @@ jobs:
           max_timeout: 600
           check_interval: 10
       - name: Lighthouse CI (REQ-020 budgets, mobile)
-        run: pnpm exec lhci autorun --collect.url="${{ steps.preview.outputs.url }}"
+        run: pnpm dlx @lhci/cli@0.15.1 autorun --collect.url="${{ steps.preview.outputs.url }}"
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           # Preview deployments may be behind Vercel Deployment Protection (SEC-002).

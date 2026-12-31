@@ -1,15 +1,25 @@
+import { About } from "@/components/sections/about";
+import { Contact } from "@/components/sections/contact";
+import { Demo } from "@/components/sections/demo";
+import { Footer } from "@/components/sections/footer";
+import { Hero } from "@/components/sections/hero";
+import { Projects } from "@/components/sections/projects";
+import { Skills } from "@/components/sections/skills";
+import { Testimonials } from "@/components/sections/testimonials";
+
 export default function Home() {
   return (
-    <main
-      id="main"
-      className="flex flex-1 flex-col items-center justify-center p-8"
-    >
-      <h1 className="text-4xl font-semibold tracking-tight">
-        AI Engineer &amp; Full-Stack Developer
-      </h1>
-      <p className="mt-4 text-lg text-zinc-400">
-        Portfolio scaffold (M0). Content arrives in M1.
-      </p>
-    </main>
+    <>
+      <main id="main" tabIndex={-1} className="flex-1">
+        <Hero />
+        <About />
+        <Skills />
+        <Projects />
+        <Demo />
+        <Testimonials />
+        <Contact />
+      </main>
+      <Footer />
+    </>
   );
 }
