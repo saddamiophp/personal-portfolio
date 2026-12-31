@@ -1,0 +1,42 @@
+# Factory PR opener: creates a pull request through the GitHub API.
+#
+# Protocol (see README, "Opening PRs"):
+#   1. A human approves the PR in Paperclip (request_confirmation).
+#   2. The agent pushes .factory/pr-request.json on the head branch.
+#   3. This workflow opens the PR with `gh pr create`, kicks off CI, and writes
+#      the PR number and URL to the job summary. The agent verifies via the API.
+name: open-pr
+
+on:
+  push:
+    paths: [".factory/pr-request.json", ".github/workflows/open-pr.yml"]
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: write
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open PR (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.ref_name }}
+        run: |
+          fail() { echo "::error title=open-pr failed::$(echo "$1" | tr '\n' ' ' | cut -c1-500)"; exit 1; }
+          base=$(jq -r '.base // "main"' .factory/pr-request.json) || fail "bad request file"
+          title=$(jq -r '.title' .factory/pr-request.json)
+          jq -r '.body // ""' .factory/pr-request.json > "$RUNNER_TEMP/body.md"
+          existing=$(gh pr list --head "$HEAD_BRANCH" --base "$base" --state open --json number,url --jq '.[0]' 2>&1) || fail "pr list: $existing"
+          if [ -n "$existing" ]; then
+            echo "PR already open: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          url=$(gh pr create --head "$HEAD_BRANCH" --base "$base" --title "$title" --body-file "$RUNNER_TEMP/body.md" 2>&1) || fail "pr create: $url"
+          echo "PR created: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          # PRs opened with GITHUB_TOKEN do not trigger pull_request workflows, so dispatch CI explicitly.
+          gh workflow run ci.yml --ref "$HEAD_BRANCH" || echo "::warning::CI dispatch failed"
