@@ -17,6 +17,7 @@
     "demo:record": "tsx --conditions react-server scripts/record-replays.ts",
     "check:colors": "tsx scripts/check-colors.ts",
     "lhci": "pnpm dlx @lhci/cli@0.15.1 autorun",
+    "lhci:staging": "tsx scripts/lighthouse-staging.ts",
     "check:bundle-size": "tsx scripts/check-bundle-size.ts",
     "check:secrets": "tsx scripts/scan-bundle-secrets.ts",
     "smoke": "playwright test -c playwright.smoke.config.ts"
