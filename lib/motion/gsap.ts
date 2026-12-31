@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MOTION_OK } from "./media";
 
 let registered = false;
 
@@ -14,8 +15,7 @@ export function registerGsap() {
   return { gsap, ScrollTrigger };
 }
 
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
-export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+export { FINE_POINTER, MOTION_OK } from "./media";
 
 /**
  * Run `setup` only when motion is allowed (gsap.matchMedia). Content is

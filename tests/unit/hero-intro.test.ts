@@ -1,44 +1,33 @@
-import gsap from "gsap";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { track } from "@/lib/analytics";
-import {
-  HERO_INTRO_MAX_SECONDS,
-  buildHeroIntro,
-} from "@/lib/motion/hero-intro";
+import { HERO_INTRO_MAX_SECONDS, planHeroIntro } from "@/lib/motion/hero-intro";
 
-describe("hero intro timeline (REQ-002)", () => {
+describe("hero intro plan (REQ-002)", () => {
   it("completes within 1.2 s", () => {
-    const chars = Array.from({ length: 35 }, () => ({}));
-    const tl = buildHeroIntro(gsap, {
-      background: {},
-      chars,
-      fades: [{}, {}],
-    });
-    expect(tl.duration()).toBeLessThanOrEqual(HERO_INTRO_MAX_SECONDS);
-    tl.kill();
+    const { totalSeconds } = planHeroIntro(35, 2);
+    expect(totalSeconds).toBeLessThanOrEqual(HERO_INTRO_MAX_SECONDS);
   });
 
-  it("only animates opacity/transform properties", () => {
-    const seen: string[] = [];
-    const tl = {
-      from: (_t: unknown, vars: Record<string, unknown>) => {
-        seen.push(...Object.keys(vars));
-        return tl;
-      },
-    };
-    const fake = { timeline: () => tl } as unknown as typeof gsap;
-    buildHeroIntro(fake, { background: {}, chars: [], fades: [{}] });
-    const allowed = new Set([
-      "opacity",
-      "scale",
-      "x",
-      "y",
-      "xPercent",
-      "yPercent",
-      "duration",
-      "stagger",
-    ]);
-    expect(seen.filter((k) => !allowed.has(k))).toEqual([]);
+  it("stays within 1.2 s for any headline length", () => {
+    for (const n of [1, 2, 10, 35, 80]) {
+      expect(planHeroIntro(n, 2).totalSeconds).toBeLessThanOrEqual(
+        HERO_INTRO_MAX_SECONDS,
+      );
+    }
+  });
+
+  it("plans one step per element", () => {
+    const { steps } = planHeroIntro(5, 2);
+    expect(steps.filter((s) => s.target === "char")).toHaveLength(5);
+    expect(steps.filter((s) => s.target === "fade")).toHaveLength(2);
+    expect(steps.filter((s) => s.target === "background")).toHaveLength(1);
+  });
+
+  it("only animates opacity and transform", () => {
+    const { steps } = planHeroIntro(8, 2);
+    for (const s of steps) {
+      expect(Object.keys(s.from).sort()).toEqual(["opacity", "transform"]);
+    }
   });
 });
 

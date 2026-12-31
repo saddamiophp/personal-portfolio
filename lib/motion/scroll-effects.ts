@@ -1,16 +1,14 @@
 import { fx } from "@/lib/flags";
-import { MOTION_OK } from "./gsap";
-
-export const WIDE = "(min-width: 768px)";
-/** Content must never stay hidden longer than this after load (REQ-012). */
-export const REVEAL_DEADLINE_MS = 1200;
+import { FINE_POINTER, MOTION_OK, WIDE } from "./media";
 
 /**
- * Starts Lenis smooth scrolling synced to GSAP ScrollTrigger, scroll reveals,
- * the pinned hero→about transition, the timeline reveal and parallax. Every
- * effect lives inside gsap.matchMedia so it is created only when motion is
- * allowed (and, for pin/parallax, at >= 768 px) and fully reverted on a
- * breakpoint or reduced-motion change. Only transform/opacity are animated.
+ * Starts the GSAP-driven scroll layer: Lenis smooth scrolling synced to
+ * ScrollTrigger, the timeline line, the pinned hero→about transition and
+ * parallax. It is only loaded at >= 768 px (phones never download GSAP,
+ * ScrollTrigger or Lenis, REQ-020); plain scroll reveals live in ./reveals
+ * and need no library. Every effect lives inside gsap.matchMedia so it is
+ * created only when motion is allowed and fully reverted on a breakpoint or
+ * reduced-motion change. Only transform/opacity are animated.
  * Returns a disposer.
  */
 export async function startScrollEffects(): Promise<() => void> {
@@ -19,43 +17,11 @@ export async function startScrollEffects(): Promise<() => void> {
     import("gsap/ScrollTrigger"),
   ]);
   gsap.registerPlugin(ScrollTrigger);
-  const html = document.documentElement;
   const mm = gsap.matchMedia();
 
-  // ---- Motion allowed (any width): smooth scroll, reveals, timeline ----
+  // ---- Motion allowed: smooth scroll, timeline ----
   mm.add(MOTION_OK, () => {
     const cleanups: Array<() => void> = [];
-    let revealTimer: ReturnType<typeof setTimeout> | undefined;
-
-    if (fx.reveals) {
-      html.classList.add("js-motion");
-      cleanups.push(() => html.classList.remove("js-motion"));
-      ScrollTrigger.batch("[data-reveal]", {
-        start: "top 92%",
-        once: true,
-        onEnter: (els) =>
-          gsap.to(els, {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power2.out",
-            stagger: 0.08,
-            overwrite: true,
-          }),
-      });
-      // Safety net: anything in the first viewport is visible by the deadline
-      // even if ScrollTrigger is late (or throws).
-      revealTimer = setTimeout(() => {
-        document
-          .querySelectorAll<HTMLElement>("[data-reveal]")
-          .forEach((el) => {
-            if (el.getBoundingClientRect().top < window.innerHeight) {
-              gsap.set(el, { opacity: 1, y: 0 });
-            }
-          });
-      }, REVEAL_DEADLINE_MS);
-      cleanups.push(() => clearTimeout(revealTimer));
-    }
 
     if (fx.timeline) {
       document
@@ -93,7 +59,9 @@ export async function startScrollEffects(): Promise<() => void> {
         });
     }
 
-    if (fx.smoothScroll) {
+    // Lenis only smooths wheel input; touch scrolling stays native, so phones
+    // never download or run it (REQ-020).
+    if (fx.smoothScroll && window.matchMedia(FINE_POINTER).matches) {
       let disposed = false;
       void import("lenis").then(({ default: Lenis }) => {
         if (disposed) return;
@@ -118,10 +86,12 @@ export async function startScrollEffects(): Promise<() => void> {
           );
           if (!target) return;
           e.preventDefault();
+          // Update the URL up front so it never depends on the animation
+          // finishing (slow or throttled frame rates).
+          history.pushState(null, "", hash);
           l.scrollTo(target, {
             offset: -pad(),
             onComplete: () => {
-              history.pushState(null, "", hash);
               if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
               target.focus({ preventScroll: true });
             },
@@ -152,7 +122,10 @@ export async function startScrollEffects(): Promise<() => void> {
 
   // ---- Motion allowed and >= 768 px: pinned hero→about, parallax ----
   mm.add(`${MOTION_OK} and ${WIDE}`, () => {
-    if (fx.pin) {
+    // The pin inserts a spacer above everything below the hero. The layer
+    // loads after the intro, so if the visitor has already scrolled (deep link,
+    // fast scroller) pinning now would shift the content under them: skip it.
+    if (fx.pin && window.scrollY < 8) {
       const hero = document.getElementById("top");
       const content = hero?.querySelector<HTMLElement>("[data-hero-content]");
       if (hero && content) {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { requires } from "./support/features";
-import { settle } from "./support/helpers";
+import { hydrated, settle } from "./support/helpers";
 
 const frame = (e: unknown) => `data: ${JSON.stringify(e)}\n\n`;
 
@@ -36,6 +36,7 @@ test.describe("agent demo UI against a mocked API (REQ-006, REQ-007)", () => {
       }),
     );
     await page.goto("/#demo");
+    await hydrated(page);
     await settle(page);
     await page
       .locator("#demo [data-testid='suggested-prompt']")
@@ -61,6 +62,7 @@ test.describe("agent demo UI against a mocked API (REQ-006, REQ-007)", () => {
       return r.abort();
     });
     await page.goto("/#demo");
+    await hydrated(page);
     await settle(page);
     const input = page.locator("#demo input[type='text']");
     await input.fill("x".repeat(301));
@@ -79,6 +81,7 @@ test.describe("agent demo UI against a mocked API (REQ-006, REQ-007)", () => {
   }) => {
     await mockStatus(page);
     await page.goto("/#demo");
+    await hydrated(page);
     await settle(page);
     await expect(page.locator("#demo [aria-live='polite']")).toHaveCount(1);
   });
@@ -88,7 +91,13 @@ test.describe("agent demo UI against a mocked API (REQ-006, REQ-007)", () => {
   }) => {
     await mockStatus(page, "replay");
     await page.goto("/#demo");
+    await hydrated(page);
     await settle(page);
+    // The mode comes from a client fetch after hydration: wait for it so the
+    // click plays the replay instead of starting a live run.
+    await expect(
+      page.locator("#demo [data-testid='demo-status']"),
+    ).toContainText("Replay mode");
     await page
       .locator("#demo [data-testid='suggested-prompt']")
       .first()
@@ -112,6 +121,7 @@ test.describe("agent demo UI against a mocked API (REQ-006, REQ-007)", () => {
       }),
     );
     await page.goto("/#demo");
+    await hydrated(page);
     await settle(page);
     await page
       .locator("#demo [data-testid='suggested-prompt']")
@@ -135,6 +145,7 @@ test.describe("agent demo UI against a mocked API (REQ-006, REQ-007)", () => {
       return r.abort();
     });
     await page.goto("/#demo");
+    await hydrated(page);
     await settle(page);
     await expect(
       page.locator("#demo [data-testid='demo-status']"),
@@ -154,6 +165,7 @@ test.describe("agent demo UI against a mocked API (REQ-006, REQ-007)", () => {
   }) => {
     await page.route("**/api/demo/**", (route) => route.abort());
     await page.goto("/");
+    await hydrated(page);
     await page.getByRole("link", { name: "View projects" }).click();
     await expect(page.locator("#projects")).toBeInViewport();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

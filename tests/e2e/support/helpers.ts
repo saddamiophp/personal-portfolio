@@ -61,10 +61,65 @@ export function tabKey(browserName: string): string {
  */
 export async function settle(page: Page) {
   await page.waitForLoadState("networkidle");
+  await hydrated(page);
   await page
     .waitForSelector("[data-intro='done'],[data-intro='skipped']", {
       state: "attached",
       timeout: 5000,
     })
     .catch(() => {});
+}
+
+/**
+ * Wait until React has hydrated (MotionProvider sets html[data-hydrated]).
+ * Before that, server-rendered controls are inert: a click or `fill` would be
+ * lost, and React resets a controlled input to its initial value on hydration.
+ * Slow engines (WebKit, Firefox, remote staging) hydrate later, so interacting
+ * tests must wait for this instead of racing it.
+ */
+export async function hydrated(page: Page) {
+  await page.waitForFunction(
+    () => document.documentElement.dataset.hydrated === "true",
+  );
+}
+
+/**
+ * Hero intro duration in ms, measured inside the page (performance.now() when
+ * data-intro became "playing" until it became "done"). Measuring from the test
+ * runner would also count Playwright's polling/RPC latency, which on slow
+ * engines and remote runs is hundreds of ms and unrelated to the animation.
+ * Call before `page.goto`.
+ */
+export async function trackIntro(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __intro: Record<string, number> };
+    w.__intro = {};
+    const read = () =>
+      document.querySelector("[data-intro]")?.getAttribute("data-intro");
+    const record = () => {
+      const s = read();
+      if (s && !(s in w.__intro)) w.__intro[s] = performance.now();
+    };
+    document.addEventListener("DOMContentLoaded", () => {
+      record();
+      new MutationObserver(record).observe(document.documentElement, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["data-intro"],
+      });
+    });
+  });
+  return async () => {
+    await page.waitForFunction(
+      () =>
+        "done" in
+        (window as unknown as { __intro: Record<string, number> }).__intro,
+      undefined,
+      { timeout: 10_000 },
+    );
+    const t = await page.evaluate(
+      () => (window as unknown as { __intro: Record<string, number> }).__intro,
+    );
+    return t.done! - t.playing!;
+  };
 }

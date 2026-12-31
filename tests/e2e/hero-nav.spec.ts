@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { requires } from "./support/features";
-import { settle, tabKey } from "./support/helpers";
+import { settle, tabKey, trackIntro } from "./support/helpers";
 
 test.describe("hero (REQ-002)", () => {
   for (const vp of [
@@ -48,17 +48,10 @@ test.describe("hero (REQ-002)", () => {
     page,
   }) => {
     requires("heroMotion");
+    const introMs = await trackIntro(page);
     await page.goto("/");
-    await page.waitForSelector("[data-intro='playing'],[data-intro='done']", {
-      state: "attached",
-    });
-    const t0 = Date.now();
-    await page.waitForSelector("[data-intro='done']", {
-      state: "attached",
-      timeout: 5000,
-    });
-    // The 1.2 s timeline is asserted exactly in tests/unit/hero-intro.test.ts.
-    expect(Date.now() - t0).toBeLessThan(1500);
+    // REQ-002: the intro completes within 1.2 s (300 ms runner slack).
+    expect(await introMs()).toBeLessThan(1500);
   });
 
   test("[REQ-002.3] CTAs navigate to #projects and #demo", async ({ page }) => {

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { requires } from "./support/features";
-import { trackErrors } from "./support/helpers";
+import { hydrated, trackErrors } from "./support/helpers";
 
 test.describe("reduced motion (REQ-012, REQ-021, REQ-013, REQ-014)", () => {
   test.use({ reducedMotion: "reduce" });
@@ -74,6 +74,7 @@ test.describe("scroll storytelling (REQ-012)", () => {
   }) => {
     test.skip(browserName !== "chromium", "LoAF API is Chromium-only");
     await page.goto("/");
+    await hydrated(page);
     await page.evaluate(() => {
       (window as unknown as { __loaf: number[] }).__loaf = [];
       new PerformanceObserver((l) =>
@@ -82,7 +83,7 @@ test.describe("scroll storytelling (REQ-012)", () => {
           .forEach((e) =>
             (window as unknown as { __loaf: number[] }).__loaf.push(e.duration),
           ),
-      ).observe({ type: "long-animation-frame", buffered: true });
+      ).observe({ type: "long-animation-frame" });
     });
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < h; y += 400) {
@@ -92,6 +93,8 @@ test.describe("scroll storytelling (REQ-012)", () => {
     const loaf = await page.evaluate(
       () => (window as unknown as { __loaf: number[] }).__loaf,
     );
+    // Only frames from the start of scrolling are observed (no `buffered`): the
+    // initial render/hydration frame is a load cost, budgeted by Lighthouse TBT.
     // CI runners are slower than a mid-range laptop; threshold is relaxed and the
     // formal check is the manual performance-trace item in docs/manual-checks.md.
     expect(loaf.filter((d) => d > 200)).toEqual([]);

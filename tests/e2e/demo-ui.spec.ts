@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { hydrated } from "./support/helpers";
 
 /**
  * UI tests for the agent demo against a MOCKED API (REQ-006, REQ-007, REQ-021),
@@ -47,6 +48,7 @@ test("[REQ-006] suggested prompt streams planner, specialist and writer steps, t
 }) => {
   await mockLive(page);
   await page.goto("/#demo");
+  await hydrated(page);
   await page.locator("#demo [data-testid='suggested-prompt']").first().click();
   const demo = page.locator("#demo");
   for (const agent of ["planner", "specialist", "writer"]) {
@@ -72,6 +74,7 @@ test("[REQ-006] input over 300 characters is blocked client-side with a friendly
     return r.abort();
   });
   await page.goto("/#demo");
+  await hydrated(page);
   const input = page.locator("#demo input[type='text']");
   await input.fill("x".repeat(301));
   const submit = page
@@ -100,6 +103,7 @@ test("[REQ-007] a 429 plays a labelled replay with no raw error shown", async ({
     }),
   );
   await page.goto("/#demo");
+  await hydrated(page);
   await page.locator("#demo [data-testid='suggested-prompt']").first().click();
   const demo = page.locator("#demo");
   await expect(demo.getByTestId("replay-label")).toContainText("Replay mode");
@@ -125,6 +129,7 @@ test("[REQ-007] an in-stream fallback event plays the replay for its replayId", 
     }),
   );
   await page.goto("/#demo");
+  await hydrated(page);
   await page.locator("#demo [data-testid='suggested-prompt']").first().click();
   await expect(
     page.locator("#demo [data-testid='replay-label']"),
@@ -144,6 +149,7 @@ test("[REQ-007] status 'replay' is shown up front and runs play the replay", asy
     return r.abort();
   });
   await page.goto("/#demo");
+  await hydrated(page);
   await expect(page.locator("#demo [data-testid='demo-status']")).toContainText(
     "Replay mode",
   );
@@ -161,6 +167,7 @@ test("[REQ-021] progress goes through a single polite live region", async ({
 }) => {
   await mockLive(page);
   await page.goto("/#demo");
+  await hydrated(page);
   const live = page.locator("#demo [aria-live='polite']");
   await expect(live).toHaveCount(1);
   await page.locator("#demo [data-testid='suggested-prompt']").first().click();
@@ -172,6 +179,7 @@ test("[REQ-021] fully keyboard operable and the input keeps its native caret", a
 }) => {
   await mockLive(page);
   await page.goto("/#demo");
+  await hydrated(page);
   const input = page.locator("#demo input[type='text']");
   await input.focus();
   await input.pressSequentially("Hello agents");

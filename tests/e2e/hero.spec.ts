@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { profile } from "../../content/profile";
+import { hydrated, trackIntro } from "./support/helpers";
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -43,17 +44,10 @@ for (const vp of VIEWPORTS) {
 test("intro completes within 1.2 s and headline is one phrase to AT", async ({
   page,
 }) => {
+  const introMs = await trackIntro(page);
   await page.goto("/");
-  await page.waitForSelector("[data-intro='playing'],[data-intro='done']", {
-    state: "attached",
-  });
-  const t0 = Date.now();
-  await page.waitForSelector("[data-intro='done']", {
-    state: "attached",
-    timeout: 5000,
-  });
-  // Timeline is <= 1.2 s (asserted in unit tests); allow runner slack here.
-  expect(Date.now() - t0).toBeLessThan(1500);
+  // REQ-002: the intro completes within 1.2 s (300 ms runner slack).
+  expect(await introMs()).toBeLessThan(1500);
 
   const headline = page.locator("[data-hero-headline]");
   await expect(headline).toHaveAttribute(
@@ -71,6 +65,7 @@ test("intro completes within 1.2 s and headline is one phrase to AT", async ({
 
 test("'View projects' scrolls to #projects", async ({ page }) => {
   await page.goto("/");
+  await hydrated(page);
   await page.getByRole("link", { name: "View projects" }).click();
   await expect(page).toHaveURL(/#projects$/);
   await expect(page.locator("#projects")).toBeInViewport();
@@ -100,6 +95,12 @@ async function loadedScripts(page: Page) {
     if (r.request().resourceType() === "script") scripts.push(r.url());
   });
   await page.goto("/");
+  await hydrated(page);
+  // Lazy chunks start after hydration; wait for the intro outcome, then for the
+  // network to go quiet (WebKit reaches "networkidle" before it hydrates).
+  await page.waitForSelector("[data-intro='done'],[data-intro='skipped']", {
+    state: "attached",
+  });
   await page.waitForLoadState("networkidle");
   return scripts;
 }

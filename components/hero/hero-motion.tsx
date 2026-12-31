@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { MOTION_OK } from "@/lib/motion";
-import { buildHeroIntro } from "@/lib/motion/hero-intro";
+import { MOTION_OK } from "@/lib/motion/media";
+import {
+  playAmbientLayers,
+  playHeroIntro,
+  splitHeadline,
+} from "@/lib/motion/hero-intro";
 
 /**
  * Wraps the hero. Content is fully visible by default (SSR / no-JS /
- * reduced-motion). When motion is allowed, GSAP and SplitText are loaded
- * lazily (SplitText is never fetched under prefers-reduced-motion), the
- * headline is split into characters and the intro plays in <= 1.2 s.
- * Only transform/opacity are animated. SplitText's aria handling keeps the
- * headline a single phrase for screen readers.
+ * reduced-motion). When motion is allowed the headline is split into
+ * characters and the intro plays in <= 1.2 s. The split and the animations
+ * need no library (Web Animations API), so the intro costs almost no main-thread
+ * time; under prefers-reduced-motion none of it runs. The split keeps the
+ * headline a single phrase for screen readers (aria-label on the group).
  */
 export function HeroMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -22,57 +26,29 @@ export function HeroMotion({ children }: { children: React.ReactNode }) {
       el.setAttribute("data-intro", "skipped");
       return;
     }
-    let cancelled = false;
-    let revert: (() => void) | undefined;
-
-    (async () => {
-      const [{ default: gsap }, { SplitText }] = await Promise.all([
-        import("gsap"),
-        import("gsap/SplitText"),
-      ]);
-      if (cancelled) return;
-      gsap.registerPlugin(SplitText);
-      const headline = el.querySelector<HTMLElement>("[data-hero-headline]");
-      const background = el.querySelector<HTMLElement>("[data-hero-bg]");
-      if (!headline || !background) return;
-
-      const ctx = gsap.context(() => {
-        const split = SplitText.create(headline, {
-          type: "chars",
-          aria: "auto",
-        });
-        el.setAttribute("data-intro", "playing");
-        buildHeroIntro(
-          gsap,
-          {
-            background,
-            chars: split.chars,
-            fades: Array.from(el.querySelectorAll("[data-hero-fade]")),
-          },
-          () => el.setAttribute("data-intro", "done"),
-        );
-        // Ambient layered background: transform-only loops.
-        el.querySelectorAll<HTMLElement>("[data-hero-layer]").forEach(
-          (layer, i) => {
-            gsap.to(layer, {
-              xPercent: i % 2 ? -12 : 12,
-              yPercent: i % 2 ? 10 : -10,
-              scale: 1.12,
-              duration: 9 + i * 3,
-              ease: "sine.inOut",
-              repeat: -1,
-              yoyo: true,
-            });
-          },
-        );
-        return () => split.revert();
-      }, el);
-      revert = () => ctx.revert();
-    })();
-
+    const headline = el.querySelector<HTMLElement>("[data-hero-headline]");
+    const background = el.querySelector<HTMLElement>("[data-hero-bg]");
+    if (!headline || !background) {
+      el.setAttribute("data-intro", "skipped");
+      return;
+    }
+    const split = splitHeadline(headline);
+    el.setAttribute("data-intro", "playing");
+    const stopIntro = playHeroIntro(
+      {
+        background,
+        chars: split.chars,
+        fades: Array.from(el.querySelectorAll<HTMLElement>("[data-hero-fade]")),
+      },
+      () => el.setAttribute("data-intro", "done"),
+    );
+    const stopAmbient = playAmbientLayers(
+      Array.from(el.querySelectorAll<HTMLElement>("[data-hero-layer]")),
+    );
     return () => {
-      cancelled = true;
-      revert?.();
+      stopIntro();
+      stopAmbient();
+      split.revert();
     };
   }, []);
 
