@@ -38,6 +38,17 @@ Copy nothing secret into the repo. Variables are validated in `lib/env.ts` (serv
 - Vercel: preview deploy per PR (URL commented on the PR by the Vercel GitHub app), production deploy from `main`.
 - `main` is protected and requires the CI checks. Dependabot updates npm and GitHub Actions weekly.
 
+## Opening PRs (Software Factory)
+
+The GitHub connector's `create-pull-request` tool is an interactive form and cannot be submitted by an agent. Agents open PRs through the API instead:
+
+1. A human approves the PR in Paperclip (`request_confirmation`).
+2. The agent pushes `.factory/pr-request.json` (`base`, `title`, `body`) on the head branch.
+3. `.github/workflows/open-pr.yml` runs `gh pr create` (idempotent), then dispatches `ci.yml`.
+4. The agent lists PRs through the GitHub API, records the PR number and URL, and reports CI results.
+
+Requires the repo setting Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests". Copy `open-pr.yml` into any new project.
+
 ## Security
 
 Security headers (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`) are set in `next.config.ts`. Report vulnerabilities privately to the owner. Secret scanning is enabled on the repo.
