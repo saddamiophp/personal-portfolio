@@ -1,14 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-const ORDER = [
-  "top",
-  "about",
-  "skills",
-  "projects",
-  "demo",
-  "testimonials",
-  "contact",
-];
+// "testimonials" is omitted: the section is hidden until >= 2 approved testimonials exist (REQ-008).
+const ORDER = ["top", "about", "skills", "projects", "demo", "contact"];
 
 test.describe("page shell without JavaScript (REQ-001)", () => {
   test.use({ javaScriptEnabled: false });
