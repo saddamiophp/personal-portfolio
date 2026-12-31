@@ -61,6 +61,63 @@ All copy lives in typed files in `content/` (`profile`, `experience`, `skills`, 
 - **Résumé:** replace/add `public/resume.pdf` and set `resumeUrl: "/resume.pdf"`. Without it the résumé button is hidden.
 - Then open a PR; the preview deployment is where the owner reviews copy.
 
+## Agent demo API (REQ-006, REQ-007, REQ-024, REQ-025, REQ-026)
+
+`POST /api/demo/run` streams Server-Sent Events from the "Portfolio Concierge": a planner (structured routing) → one or two specialists (Projects, Skills/Experience) in parallel over the site's content JSON, no tools → a streaming writer. Model: `claude-haiku-5-5` through the Vercel AI SDK. `GET /api/demo/status` returns `{ mode: "live" | "replay", remainingForYou }` (never cached; any failure reports `replay`).
+
+Events: `step`, `token`, `done {usage}`, and `fallback {reason, replayId}`. Any limit, missing key, Redis or provider failure ends in a `fallback` event, and the client plays `/replays/<replayId>.json`. Requests that are cross-origin or have an invalid body (empty, over 300 chars, bad JSON) get a JSON 4xx with a friendly `error.message` and never reach the limiter or the LLM.
+
+### Limits
+
+All in `content/demo.ts` (the monthly cap can also be overridden with `DEMO_MONTHLY_BUDGET_USD`):
+
+| Limit                | Default            | On exceed                                            |
+| -------------------- | ------------------ | ---------------------------------------------------- |
+| Per IP               | 5 / 10 min         | `fallback` `rate_limited`                            |
+| Per IP               | 20 / day           | `fallback` `rate_limited`                            |
+| Global runs          | 200 / UTC day      | `fallback` `rate_limited`                            |
+| Concurrent live runs | 5                  | `fallback` `rate_limited`                            |
+| Monthly spend        | USD 20 (UTC month) | `fallback` `budget` until the next month             |
+| Prompt               | 1-300 chars        | 400 with a friendly message                          |
+| Output tokens        | 1,024 per run      | split: planner 128, specialists 192, writer the rest |
+| Run time             | 30 s               | `fallback` `timeout`                                 |
+
+Spend is **reserved atomically** (Lua check-and-add in Redis) at the worst-case run cost before any model call, then reconciled to actual token usage in a `finally` block that also runs on abort, timeout and error; a cut-off run keeps its full reservation. Prices used for the counter are `pricing` in `content/demo.ts`; update them if Anthropic's prices change. As the real backstop, use a dedicated Anthropic workspace/key with a hard monthly spend limit (SEC-001).
+
+### Environment
+
+| Variable                                             | Purpose                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `DEMO_MODE`                                          | `live` enables the LLM. Default `replay` (safe: set `live` only in Production). |
+| `ANTHROPIC_API_KEY`                                  | Server-only. Missing → replay.                                                  |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits and counters. Missing or failing → replay (fails closed).           |
+| `DEMO_HASH_SECRET`                                   | Random string (16+ chars) keying the IP hash. Set it per environment.           |
+| `DEMO_MONTHLY_BUDGET_USD`                            | Optional cap override (default 20).                                             |
+
+Use a separate Upstash database and a separate low-limit Anthropic key for Preview and Development (SEC-002). Run with no keys at all to develop against replays.
+
+### Data held in Redis
+
+Only `rl:10m:<hmac(ip)>` and `rl:1d:<hmac(ip)>` (TTL = window, at most 24 h) and aggregate counters `demo:spend:<YYYY-MM>` (micro-USD), `demo:day:<YYYY-MM-DD>`, `demo:live`. The client IP comes from `x-vercel-forwarded-for` / `x-real-ip` only (never the client-supplied `x-forwarded-for`), IPv6 is reduced to its /64, and the key is an HMAC, so raw IPs are never stored. Prompt text is never stored or logged.
+
+### Rotating the Anthropic key
+
+1. Create a new key in the Anthropic console (dedicated workspace with a monthly limit).
+2. Vercel → Project → Settings → Environment Variables: replace `ANTHROPIC_API_KEY` for Production (and separately for Preview).
+3. Redeploy (env changes apply to new deployments only), then check `GET /api/demo/status` returns `mode: "live"`.
+4. Revoke the old key in the console. If a key leaked, revoke first: the demo degrades to replays in the meantime. Rotate the Upstash token and `DEMO_HASH_SECRET` the same way (changing the hash secret resets everyone's limits once).
+
+### Replays
+
+`public/replays/s1..sN.json` (one per suggested prompt; replay id `sN` = prompt N in `content/demo.ts`) are committed. Re-record after changing content or prompts:
+
+```bash
+ANTHROPIC_API_KEY=... pnpm demo:record     # live recording through the real agents
+pnpm demo:record --offline                 # no key: composes answers from content/*.ts
+```
+
+Each file records `source: "live" | "offline"` so the UI can label it. Answers cite projects as `[project:<id>]`; unit tests assert replays cite only projects in `content/projects.ts`, and the live writer's stream drops unknown ids.
+
 ## Security
 
 Security headers (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`) are set in `next.config.ts`. Report vulnerabilities privately to the owner. Secret scanning is enabled on the repo.

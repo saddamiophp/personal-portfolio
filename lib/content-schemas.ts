@@ -108,6 +108,13 @@ export const demoSchema = z.object({
     maxInputChars: z.number().int().positive(),
     maxOutputTokens: z.number().int().positive(),
     timeoutMs: z.number().int().positive(),
+    /** Max simultaneous live runs across all visitors (SEC-001). */
+    maxConcurrent: z.number().int().positive(),
+  }),
+  /** USD per million tokens, used to turn token usage into the spend counter. */
+  pricing: z.object({
+    inputUsdPerMTok: z.number().nonnegative(),
+    outputUsdPerMTok: z.number().nonnegative(),
   }),
   model: text,
 });
