@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm content:check && next build",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "content:fetch": "tsx scripts/fetch-github.ts",
     "content:check": "tsx scripts/check-content.ts",
     "lhci": "lhci autorun"
   },

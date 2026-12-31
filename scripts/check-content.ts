@@ -1,18 +1,24 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { findTodoMarkers } from "../lib/content-check";
+import { loadContent } from "../lib/content";
 
-// Content-schema check. Per-file Zod schemas are added with the content in M1.
-// Placeholders ([[TODO-OWNER]]) are tolerated everywhere except production.
+// 1) Schema-validate all content (throws naming file + field).
+// 2) Reject [[TODO-OWNER]] placeholders when VERCEL_ENV=production.
+// Placeholders are tolerated everywhere else.
 function walk(dir: string): string[] {
-  try {
-    return readdirSync(dir).flatMap((n) => {
-      const p = join(dir, n);
-      return statSync(p).isDirectory() ? walk(p) : [p];
-    });
-  } catch {
-    return [];
-  }
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+}
+
+try {
+  loadContent();
+} catch (e) {
+  console.error(e instanceof Error ? e.message : String(e));
+  console.error("content:check failed: invalid content.");
+  process.exit(1);
 }
 
 const files = Object.fromEntries(
