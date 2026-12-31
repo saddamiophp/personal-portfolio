@@ -76,6 +76,9 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      deployments: read
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -84,17 +87,34 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Wait for Vercel preview
+      - name: Resolve Vercel preview URL
         id: preview
-        uses: patrickedqvist/wait-for-vercel-preview@v1.3.2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          max_timeout: 600
-          check_interval: 10
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Poll the GitHub deployment created by the Vercel app for this commit.
+          for i in $(seq 1 60); do
+            dep=$(gh api "repos/${{ github.repository }}/deployments?sha=$SHA&environment=Preview" --jq '.[0].id // empty')
+            if [ -n "$dep" ]; then
+              url=$(gh api "repos/${{ github.repository }}/deployments/$dep/statuses" --jq 'map(select(.state=="success"))[0].environment_url // empty')
+              if [ -n "$url" ]; then
+                echo "url=$url" >> "$GITHUB_OUTPUT"
+                echo "Preview: $url"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::No successful Vercel preview deployment found for $SHA"
+          exit 1
       - name: Lighthouse CI (REQ-020 budgets, mobile)
-        run: pnpm dlx @lhci/cli@0.15.1 autorun --collect.url="${{ steps.preview.outputs.url }}"
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
-          # Preview deployments may be behind Vercel Deployment Protection (SEC-002).
-          # Provide the bypass secret as a repo secret to let Lighthouse reach them.
-          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          # Previews sit behind Vercel Deployment Protection (SEC-002); the automation
+          # bypass secret is stored as a repo secret and sent as a request header.
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          headers=$(jq -nc --arg s "$BYPASS" '{"x-vercel-protection-bypass":$s,"x-vercel-set-bypass-cookie":"true"}')
+          pnpm dlx @lhci/cli@0.15.1 autorun --collect.url="$PREVIEW_URL" --collect.settings.extraHeaders="$headers"
