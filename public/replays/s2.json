@@ -1,0 +1,273 @@
+{
+  "id": "s2",
+  "prompt": "Which projects combine AI and full-stack work?",
+  "source": "offline",
+  "recordedAt": "2026-12-31T12:56:41.984Z",
+  "events": [
+    {
+      "type": "step",
+      "agent": "planner",
+      "status": "start",
+      "detail": "Routing the question"
+    },
+    {
+      "type": "step",
+      "agent": "planner",
+      "status": "done",
+      "detail": "Consulting projects + skills"
+    },
+    {
+      "type": "step",
+      "agent": "projects",
+      "status": "start",
+      "detail": "Reading site content"
+    },
+    {
+      "type": "step",
+      "agent": "skills",
+      "status": "start",
+      "detail": "Reading site content"
+    },
+    {
+      "type": "step",
+      "agent": "projects",
+      "status": "done",
+      "detail": "Notes ready"
+    },
+    {
+      "type": "step",
+      "agent": "skills",
+      "status": "done",
+      "detail": "Notes ready"
+    },
+    {
+      "type": "step",
+      "agent": "writer",
+      "status": "start",
+      "detail": "Composing the answer"
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "None "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "of "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "the "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "projects "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "published "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "on "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "this "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "site "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "is "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "tagged "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "as "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "AI "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "work "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "yet; "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "the "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "featured "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "ones "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "so "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "far "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "are "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Personal "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "portfolio "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "[project:personal-portfolio]: "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "This "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "site: "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Next.js, "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "React, "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "TypeScript "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "and "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Tailwind, "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "deployed "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "on "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Vercel. "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "note-package "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "[project:note-package]: "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Sample "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Node "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "package. "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "More "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "are "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "being "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "added."
+    },
+    {
+      "type": "step",
+      "agent": "writer",
+      "status": "done",
+      "detail": "Answer complete"
+    },
+    {
+      "type": "done",
+      "usage": {
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    }
+  ]
+}

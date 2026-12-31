@@ -1,0 +1,37 @@
+{
+  "source": "GitHub REST API (public repositories, forks and archived excluded)",
+  "user": "saddamiophp",
+  "fetchedAt": "2026-12-31T12:43:08.381Z",
+  "repos": [
+    {
+      "name": "personal-portfolio",
+      "description": null,
+      "language": null,
+      "topics": [],
+      "stars": 0,
+      "url": "https://github.com/saddamiophp/personal-portfolio",
+      "homepage": null,
+      "pushedAt": "2026-12-31T12:37:11Z"
+    },
+    {
+      "name": "todoApp",
+      "description": null,
+      "language": "TypeScript",
+      "topics": [],
+      "stars": 0,
+      "url": "https://github.com/saddamiophp/todoApp",
+      "homepage": null,
+      "pushedAt": "2026-12-30T12:18:10Z"
+    },
+    {
+      "name": "note-package",
+      "description": "Sample node package",
+      "language": "TypeScript",
+      "topics": [],
+      "stars": 0,
+      "url": "https://github.com/saddamiophp/note-package",
+      "homepage": null,
+      "pushedAt": "2025-05-05T09:01:42Z"
+    }
+  ]
+}
