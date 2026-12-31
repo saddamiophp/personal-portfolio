@@ -74,3 +74,44 @@ html.js-motion [data-reveal] {
     transform: none;
   }
 }
+
+/*
+ * Skills tiles (REQ-004). The final state is the default; only when JS has
+ * armed a tile (motion allowed) do these start hidden and transition once.
+ * Only transform and opacity are animated.
+ */
+.skill-track {
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+.skill-bar {
+  background: var(--gradient-accent);
+  transform: scaleX(var(--level));
+}
+.skill-ring {
+  fill: none;
+  stroke: var(--color-violet);
+  stroke-width: 0.6;
+}
+.skill-node {
+  fill: var(--color-cyan);
+}
+.skill-ring,
+.skill-node {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.skill-bar,
+.skill-ring,
+.skill-node {
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 80ms),
+    opacity 0.9s ease calc(var(--i, 0) * 80ms);
+}
+.skill-tile[data-motion="armed"] .skill-bar {
+  transform: scaleX(0);
+}
+.skill-tile[data-motion="armed"] .skill-ring,
+.skill-tile[data-motion="armed"] .skill-node {
+  transform: scale(0.4);
+  opacity: 0;
+}
