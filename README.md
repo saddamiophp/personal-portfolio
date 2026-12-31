@@ -38,6 +38,10 @@ Copy nothing secret into the repo. Variables are validated in `lib/env.ts` (serv
 - Vercel: preview deploy per PR (URL commented on the PR by the Vercel GitHub app), production deploy from `main`.
 - `main` is protected and requires the CI checks. Dependabot updates npm and GitHub Actions weekly.
 
+## Vercel project
+
+The Vercel project `personal-portfolio` (Next.js preset) is linked to this repository through the Vercel GitHub App. Production branch is `main`; every other branch and PR gets a preview deployment.
+
 ## Opening PRs (Software Factory)
 
 The GitHub connector's `create-pull-request` tool is an interactive form and cannot be submitted by an agent. Agents open PRs through the API instead:
