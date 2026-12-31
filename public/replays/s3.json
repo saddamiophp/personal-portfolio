@@ -1,0 +1,131 @@
+{
+  "id": "s3",
+  "prompt": "Summarise their experience in two sentences.",
+  "source": "offline",
+  "recordedAt": "2026-12-31T12:56:41.987Z",
+  "events": [
+    {
+      "type": "step",
+      "agent": "planner",
+      "status": "start",
+      "detail": "Routing the question"
+    },
+    {
+      "type": "step",
+      "agent": "planner",
+      "status": "done",
+      "detail": "Consulting skills"
+    },
+    {
+      "type": "step",
+      "agent": "skills",
+      "status": "start",
+      "detail": "Reading site content"
+    },
+    {
+      "type": "step",
+      "agent": "skills",
+      "status": "done",
+      "detail": "Notes ready"
+    },
+    {
+      "type": "step",
+      "agent": "writer",
+      "status": "start",
+      "detail": "Composing the answer"
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "AI "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Engineer "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "& "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Full-Stack "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "Developer. "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "The "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "detailed "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "work "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "history "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "is "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "still "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "being "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "added "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "to "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "this "
+    },
+    {
+      "type": "token",
+      "agent": "writer",
+      "text": "site."
+    },
+    {
+      "type": "step",
+      "agent": "writer",
+      "status": "done",
+      "detail": "Answer complete"
+    },
+    {
+      "type": "done",
+      "usage": {
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    }
+  ]
+}
