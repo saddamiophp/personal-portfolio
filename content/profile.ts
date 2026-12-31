@@ -10,4 +10,5 @@ export const profile: Profile = {
   stats: [],
   email: "[[TODO-OWNER]]",
   monogram: "[[TODO-OWNER]]",
+  resumeUrl: "", // set to "/resume.pdf" once the owner supplies public/resume.pdf
 };
