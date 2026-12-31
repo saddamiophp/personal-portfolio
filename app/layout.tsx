@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { CustomCursor } from "@/components/fx/custom-cursor";
+import { ScrollEffects } from "@/components/fx/scroll-effects";
 import { SiteAnalytics } from "@/components/analytics/analytics";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { SITE_URL } from "@/lib/site";
@@ -74,6 +76,8 @@ export default function RootLayout({
           Skip to content
         </a>
         <MotionProvider>{children}</MotionProvider>
+        <ScrollEffects />
+        <CustomCursor />
         <SiteAnalytics />
       </body>
     </html>

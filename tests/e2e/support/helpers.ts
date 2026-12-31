@@ -22,6 +22,12 @@ export function trackErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
+    // Vercel Analytics/Speed Insights scripts only exist on Vercel; locally they 404.
+    if (
+      m.location().url.includes("/_vercel/") ||
+      m.text().includes("/_vercel/")
+    )
+      return;
     if (m.type() === "error") errors.push(`console: ${m.text()}`);
   });
   return errors;

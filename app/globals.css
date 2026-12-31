@@ -74,3 +74,49 @@ html.js-motion [data-reveal] {
     transform: none;
   }
 }
+
+/* Lenis (smooth scroll) recommended base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Custom cursor (REQ-013): only present when the component mounts. Text fields keep the native caret/I-beam. */
+html.fx-cursor,
+html.fx-cursor a,
+html.fx-cursor button,
+html.fx-cursor [data-cursor] {
+  cursor: none;
+}
+html.fx-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: text;
+}
+.cursor-root[data-visible="false"],
+.cursor-root[data-state="text"] {
+  opacity: 0;
+}
+.cursor-ring,
+.cursor-dot {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+.cursor-root[data-state="link"] .cursor-ring {
+  transform: scale(1.6);
+  background: color-mix(in srgb, var(--color-cyan) 18%, transparent);
+}
+.cursor-root[data-state="card"] .cursor-ring {
+  transform: scale(2.6);
+  background: color-mix(in srgb, var(--color-violet) 14%, transparent);
+}
+.cursor-root[data-state="link"] .cursor-dot,
+.cursor-root[data-state="card"] .cursor-dot {
+  transform: scale(0.5);
+}

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Zod 4 probes `Function("")` for JIT; under our CSP (no unsafe-eval) Firefox logs a violation.
+z.config({ jitless: true });
+
 /** SRD 5.5: prompt is 1-300 chars. Enforced client-side here and server-side by the API. */
 export const MAX_PROMPT_CHARS = 300;
 

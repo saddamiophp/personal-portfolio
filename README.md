@@ -118,6 +118,21 @@ pnpm demo:record --offline                 # no key: composes answers from conte
 
 Each file records `source: "live" | "offline"` so the UI can label it. Answers cite projects as `[project:<id>]`; unit tests assert replays cite only projects in `content/projects.ts`, and the live writer's stream drops unknown ids.
 
+## Motion feature flags (REQ-012, REQ-013, REQ-014, REQ-030)
+
+Each advanced effect has a build-time flag (`NEXT_PUBLIC_FX_<NAME>=1|0`, defaults in `lib/flags.ts`). An effect that breaks a quality gate is switched off here and listed on the delivery task with its new milestone. Reduced motion always disables Lenis, pinning, parallax, cursor and 3D regardless of flags.
+
+| Flag         | Env var                        | Effect                                                                   |
+| ------------ | ------------------------------ | ------------------------------------------------------------------------ |
+| smoothScroll | `NEXT_PUBLIC_FX_SMOOTH_SCROLL` | Lenis synced to ScrollTrigger                                            |
+| reveals      | `NEXT_PUBLIC_FX_REVEALS`       | `[data-reveal]` scroll reveals                                           |
+| pin          | `NEXT_PUBLIC_FX_PIN`           | pinned hero to about transition (>= 768 px)                              |
+| parallax     | `NEXT_PUBLIC_FX_PARALLAX`      | `[data-parallax-speed]` layers (>= 768 px)                               |
+| timeline     | `NEXT_PUBLIC_FX_TIMELINE`      | `[data-timeline]` / `[data-timeline-item]` / `[data-timeline-line]`      |
+| magnetic     | `NEXT_PUBLIC_FX_MAGNETIC`      | magnetic buttons (`<Magnetic>`)                                          |
+| cursor       | `NEXT_PUBLIC_FX_CURSOR`        | dot + ring cursor (fine pointer only); add `data-cursor="card"` to cards |
+| hero3d       | `NEXT_PUBLIC_FX_HERO_3D`       | lazy R3F neural mesh, static SVG fallback                                |
+
 ## Security
 
 Security headers (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`) are set in `next.config.ts`. Report vulnerabilities privately to the owner. Secret scanning is enabled on the repo.

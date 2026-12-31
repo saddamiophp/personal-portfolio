@@ -9,7 +9,7 @@ export function SectionHeading({
   children: React.ReactNode;
 }) {
   return (
-    <header className="mb-12 max-w-3xl">
+    <header data-reveal className="mb-12 max-w-3xl">
       {eyebrow ? (
         <p className="text-violet-text mb-3 font-mono text-sm tracking-widest uppercase">
           {eyebrow}

@@ -20,9 +20,9 @@ export const features = {
   testimonials: false, // REQ-008
   contact: false, // REQ-009
   resume: false, // REQ-010
-  scroll: false, // REQ-012 Lenis/GSAP
-  cursor: false, // REQ-013 custom cursor
-  three: false, // REQ-014 R3F hero element
+  scroll: true, // REQ-012 Lenis/GSAP
+  cursor: true, // REQ-013 custom cursor
+  three: true, // REQ-014 R3F hero element
   seo: true, // REQ-017 metadata, sitemap, robots, JSON-LD
   analytics: true, // REQ-019
   privacyNote: true, // REQ-025 footer note
