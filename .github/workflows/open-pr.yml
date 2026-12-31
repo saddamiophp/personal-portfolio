@@ -9,7 +9,7 @@ name: open-pr
 
 on:
   push:
-    paths: [".factory/pr-request.json"]
+    paths: [".factory/pr-request.json", ".github/workflows/open-pr.yml"]
     branches-ignore: [main]
 
 permissions:
@@ -27,15 +27,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_BRANCH: ${{ github.ref_name }}
         run: |
-          base=$(jq -r '.base // "main"' .factory/pr-request.json)
+          fail() { echo "::error title=open-pr failed::$(echo "$1" | tr '\n' ' ' | cut -c1-500)"; exit 1; }
+          base=$(jq -r '.base // "main"' .factory/pr-request.json) || fail "bad request file"
           title=$(jq -r '.title' .factory/pr-request.json)
           jq -r '.body // ""' .factory/pr-request.json > "$RUNNER_TEMP/body.md"
-          existing=$(gh pr list --head "$HEAD_BRANCH" --base "$base" --state open --json number,url --jq '.[0]')
+          existing=$(gh pr list --head "$HEAD_BRANCH" --base "$base" --state open --json number,url --jq '.[0]' 2>&1) || fail "pr list: $existing"
           if [ -n "$existing" ]; then
             echo "PR already open: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          url=$(gh pr create --head "$HEAD_BRANCH" --base "$base" --title "$title" --body-file "$RUNNER_TEMP/body.md")
+          url=$(gh pr create --head "$HEAD_BRANCH" --base "$base" --title "$title" --body-file "$RUNNER_TEMP/body.md" 2>&1) || fail "pr create: $url"
           echo "PR created: $url" | tee -a "$GITHUB_STEP_SUMMARY"
           # PRs opened with GITHUB_TOKEN do not trigger pull_request workflows, so dispatch CI explicitly.
-          gh workflow run ci.yml --ref "$HEAD_BRANCH" || echo "CI dispatch failed"
+          gh workflow run ci.yml --ref "$HEAD_BRANCH" || echo "::warning::CI dispatch failed"
