@@ -26,18 +26,22 @@ export function goToSection(id: string) {
 export function Header({
   monogram,
   resumeUrl,
+  hiddenIds = [],
 }: {
   monogram: string;
   resumeUrl?: string;
+  /** Section ids with no rendered section (e.g. testimonials below the approval threshold). */
+  hiddenIds?: readonly string[];
 }) {
+  const navItems = NAV_ITEMS.filter((n) => !hiddenIds.includes(n.id));
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((n) => document.getElementById(n.id)).filter(
-      (el): el is HTMLElement => !!el,
-    );
+    const sections = navItems
+      .map((n) => document.getElementById(n.id))
+      .filter((el): el is HTMLElement => !!el);
     if (!sections.length) return;
     const update = () => {
       // The active section is the last one whose top has passed the reading line.
@@ -90,7 +94,7 @@ export function Header({
 
         <nav aria-label="Primary" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {NAV_ITEMS.map((n) => (
+            {navItems.map((n) => (
               <li key={n.id}>
                 <a
                   href={`#${n.id}`}
@@ -136,7 +140,7 @@ export function Header({
       <MobileMenu
         open={open}
         onClose={closeMenu}
-        items={NAV_ITEMS}
+        items={navItems}
         active={active}
         resumeUrl={resumeUrl}
         onNavigate={(id) => {

@@ -10,9 +10,10 @@ import { Header } from "@/components/nav/header";
 import { getContent } from "@/lib/content";
 import { buildPersonJsonLd, serializeJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { hasTestimonialsSection } from "@/lib/testimonials";
 
 export default function Home() {
-  const { profile, social } = getContent();
+  const { profile, social, testimonials } = getContent();
   const monogram = profile.monogram.includes("[[TODO") ? "•" : profile.monogram;
   const jsonLd = buildPersonJsonLd(profile, social, SITE_URL);
   return (
@@ -21,7 +22,11 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <Header monogram={monogram} resumeUrl={profile.resumeUrl || undefined} />
+      <Header
+        monogram={monogram}
+        resumeUrl={profile.resumeUrl || undefined}
+        hiddenIds={hasTestimonialsSection(testimonials) ? [] : ["testimonials"]}
+      />
       <main id="main" tabIndex={-1} className="flex-1">
         <Hero />
         <About />
