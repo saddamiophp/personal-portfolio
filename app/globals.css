@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+@theme inline {
+  --color-background: var(--color-base);
+  --color-foreground: var(--color-ink);
+}
+
+html {
+  background: var(--color-base);
+  color-scheme: dark;
+  scroll-padding-top: 4rem;
+}
+
+body {
+  background: var(--color-base);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Visible focus on every interactive element (REQ-021) */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+@utility glass {
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+@utility noise {
+  position: relative;
+  isolation: isolate;
+}
+@utility noise-layer {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/></svg>");
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+@utility text-gradient {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+ * Content is visible by default. Animation code adds `.js-motion` to <html>
+ * only when JS runs AND motion is allowed, and only then are [data-reveal]
+ * elements hidden and animated in.
+ */
+html.js-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html.js-motion [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lenis (smooth scroll) recommended base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Custom cursor (REQ-013): only present when the component mounts. Text fields keep the native caret/I-beam. */
+html.fx-cursor,
+html.fx-cursor a,
+html.fx-cursor button,
+html.fx-cursor [data-cursor] {
+  cursor: none;
+}
+html.fx-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: text;
+}
+.cursor-root[data-visible="false"],
+.cursor-root[data-state="text"] {
+  opacity: 0;
+}
+.cursor-ring,
+.cursor-dot {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+.cursor-root[data-state="link"] .cursor-ring {
+  transform: scale(1.6);
+  background: color-mix(in srgb, var(--color-cyan) 18%, transparent);
+}
+.cursor-root[data-state="card"] .cursor-ring {
+  transform: scale(2.6);
+  background: color-mix(in srgb, var(--color-violet) 14%, transparent);
+}
+.cursor-root[data-state="link"] .cursor-dot,
+.cursor-root[data-state="card"] .cursor-dot {
+  transform: scale(0.5);
+}

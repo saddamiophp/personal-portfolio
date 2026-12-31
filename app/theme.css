@@ -1,0 +1,43 @@
+/*
+ * Single source of truth for design tokens (SRD 5.6, REQ-015).
+ * Hex colours may ONLY appear in this file (enforced by `pnpm check:colors`).
+ * Contrast ratios are verified in tests/unit/contrast.test.ts and documented in the README.
+ */
+@theme {
+  /* Colour */
+  --color-base: #07070b;
+  --color-surface: #0e0e15;
+  --color-surface-2: #15151f;
+  --color-ink: #ededf2;
+  --color-muted: #9a9ab0;
+  --color-violet: #7c5cff;
+  --color-violet-text: #a38fff; /* AA-safe violet for text on dark surfaces */
+  --color-cyan: #22d3ee;
+  --color-warm: #f5b14c;
+
+  /* Type */
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Radius scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  /* Spacing scale (section rhythm) */
+  --spacing-section: clamp(5rem, 10vw, 9rem);
+  --spacing-gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  --container-page: 76rem;
+}
+
+:root {
+  --gradient-accent: linear-gradient(
+    120deg,
+    var(--color-violet),
+    var(--color-cyan)
+  );
+  --focus-ring: var(--color-cyan);
+}
