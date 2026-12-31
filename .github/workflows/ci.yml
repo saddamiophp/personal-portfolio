@@ -98,9 +98,15 @@ jobs:
           max_timeout: 600
           check_interval: 10
       - name: Lighthouse CI (REQ-020 budgets, mobile)
-        run: pnpm dlx @lhci/cli@0.15.1 autorun --collect.url="${{ steps.preview.outputs.url }}"
+        run: pnpm lhci:staging
         env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
-          # Preview deployments may be behind Vercel Deployment Protection (SEC-002).
-          # Provide the bypass secret as a repo secret to let Lighthouse reach them.
+          BASE_URL: ${{ steps.preview.outputs.url }}
+          # Preview deployments are behind Vercel Deployment Protection (SEC-002); the script
+          # sends this as the x-vercel-protection-bypass header.
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lhci-report
+          retention-days: 7

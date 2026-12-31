@@ -17,6 +17,23 @@ export const REQUIRED_SECTION_IDS = SECTION_IDS.filter(
 
 export const WIDTHS = [360, 768, 1024, 1440, 2560] as const;
 
+/**
+ * True when the suite runs against a Vercel *preview* deployment (not production).
+ * Vercel injects its preview toolbar (vercel.live feedback.js) there, which our CSP
+ * blocks by design. That is test-environment noise, so it is ignored on previews only.
+ * Force with PREVIEW_DEPLOYMENT=1 / 0.
+ */
+export function isPreviewDeployment(): boolean {
+  if (process.env.PREVIEW_DEPLOYMENT)
+    return process.env.PREVIEW_DEPLOYMENT === "1";
+  const base = process.env.BASE_URL;
+  if (!base) return false;
+  const host = new URL(base).hostname;
+  return /^[^.]+-(?:git-[^.]+|[a-z0-9]{9})-[^.]+\.vercel\.app$/.test(host);
+}
+
+const VERCEL_TOOLBAR = /vercel\.live/;
+
 /** Collect console errors and uncaught page errors. */
 export function trackErrors(page: Page) {
   const errors: string[] = [];
@@ -26,6 +43,11 @@ export function trackErrors(page: Page) {
     if (
       m.location().url.includes("/_vercel/") ||
       m.text().includes("/_vercel/")
+    )
+      return;
+    if (
+      isPreviewDeployment() &&
+      (VERCEL_TOOLBAR.test(m.location().url) || VERCEL_TOOLBAR.test(m.text()))
     )
       return;
     if (m.type() === "error") errors.push(`console: ${m.text()}`);
@@ -39,6 +61,8 @@ export function trackExternal(page: Page, origin: string) {
   page.on("request", (r) => {
     const u = r.url();
     if (u.startsWith("data:") || u.startsWith("blob:")) return;
+    if (isPreviewDeployment() && VERCEL_TOOLBAR.test(new URL(u).hostname))
+      return;
     if (new URL(u).origin !== origin) external.push(u);
   });
   return external;

@@ -23,7 +23,7 @@ Requires Node >= 20.19 and pnpm 9 (`packageManager` is pinned).
 | `pnpm test`          | Vitest unit tests (`tests/unit`)                                                                                     |
 | `pnpm build`         | Production build                                                                                                     |
 | `pnpm test:e2e`      | Playwright + axe on Chromium/Firefox/WebKit (`tests/e2e`)                                                            |
-| `pnpm lhci`          | Lighthouse CI (`BASE_URL`/`--collect.url`), REQ-020 budgets                                                          |
+| `pnpm lhci:staging`  | Lighthouse CI against `BASE_URL` (staging/preview) with the Vercel bypass header; reports in `lhci-report/`          |
 
 ## Layout
 
