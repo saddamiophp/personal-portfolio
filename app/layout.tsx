@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { SiteAnalytics } from "@/components/analytics/analytics";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Self-hosted at build time by next/font (variable fonts, latin subset, swap).
@@ -20,10 +22,28 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+const TITLE = "Portfolio — AI Engineer & Full-Stack Developer";
+const DESCRIPTION =
+  "Portfolio of an AI Engineer and Full-Stack Developer: agentic AI, multi-agent systems and shipped products.";
+
+// One site-URL setting (lib/site.ts) drives canonical, OG, sitemap and JSON-LD.
 export const metadata: Metadata = {
-  title: "Portfolio — AI Engineer & Full-Stack Developer",
-  description:
-    "Portfolio of an AI Engineer and Full-Stack Developer: agentic AI, multi-agent systems and shipped products.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: "Portfolio",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
@@ -54,6 +74,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <MotionProvider>{children}</MotionProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
