@@ -18,7 +18,8 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  // Only on Vercel: WebKit upgrades http://localhost subresources to https and breaks local e2e runs.
+  ...(isDev || !process.env.VERCEL ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [

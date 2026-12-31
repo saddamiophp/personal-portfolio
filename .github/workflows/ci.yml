@@ -43,6 +43,10 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: First-load JS budget <= 180 KB gzipped (REQ-020)
+        run: pnpm check:bundle-size
+      - name: Client bundle secret scan (REQ-024)
+        run: pnpm check:secrets
       - name: Dependency audit (high and above)
         run: pnpm audit --audit-level=high
 
